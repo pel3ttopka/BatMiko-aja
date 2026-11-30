@@ -1,3 +1,4 @@
+
 name: Build BatMikolaja
 
 on:
@@ -6,6 +7,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Pobierz projekt
         uses: actions/checkout@v4
@@ -18,12 +20,15 @@ jobs:
 
       - name: Zainstaluj Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
 
       - name: Zbuduj moda
         run: gradle build
+        working-directory: BatMikolaja
 
       - name: Udostępnij plik JAR
         uses: actions/upload-artifact@v4
         with:
           name: BatMikolaja
-          path: build/libs/*.jar
+          path: BatMikolaja/build/libs/*.jar
