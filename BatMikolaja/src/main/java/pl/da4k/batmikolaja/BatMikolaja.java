@@ -43,7 +43,7 @@ public class BatMikolaja implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        ServerTickEvents.END_WORLD_TICK.register(world -> tickReindeer(world));
+        ServerTickEvents.END_WORLD_TICK.register(BatMikolaja::tickReindeer);
     }
 
     private static void tickReindeer(ServerWorld world) {
@@ -54,15 +54,28 @@ public class BatMikolaja implements ModInitializer {
             ReindeerRun run = entry.getValue();
             Entity entity = world.getEntity(entry.getKey());
 
-            if (!(entity instanceof DonkeyEntity donkey) || !donkey.isAlive() || run.ticksLeft-- <= 0) {
-                if (entity != null) entity.discard();
+            if (!(entity instanceof DonkeyEntity donkey)
+                    || !donkey.isAlive()
+                    || run.ticksLeft-- <= 0) {
+                if (entity != null) {
+                    entity.discard();
+                }
                 iterator.remove();
                 continue;
             }
 
-            donkey.setVelocity(run.direction.x * 1.15, donkey.getVelocity().y, run.direction.z * 1.15);
+            donkey.setVelocity(
+                    run.direction.x * 1.15,
+                    donkey.getVelocity().y,
+                    run.direction.z * 1.15
+            );
+
             donkey.velocityModified = true;
-            donkey.setYaw((float) (Math.atan2(-run.direction.x, run.direction.z) * 180.0 / Math.PI));
+
+            donkey.setYaw((float) (
+                    Math.atan2(-run.direction.x, run.direction.z)
+                            * 180.0 / Math.PI
+            ));
 
             Box area = donkey.getBoundingBox().expand(1.15);
 
@@ -74,7 +87,12 @@ public class BatMikolaja implements ModInitializer {
                             && !run.hit.contains(candidate.getUuid())
                             && !(candidate instanceof DonkeyEntity)
             )) {
-                target.damage(world.getDamageSources().mobAttack(donkey), 6.0F);
+                target.damage(
+                        world,
+                        world.getDamageSources().mobAttack(donkey),
+                        6.0F
+                );
+
                 run.hit.add(target.getUuid());
             }
         }
@@ -100,14 +118,22 @@ public class BatMikolaja implements ModInitializer {
         @Override
         public Text getName(ItemStack stack) {
             return Text.literal("Bat Mikołaja")
-                    .setStyle(Style.EMPTY.withBold(true).withColor(0x4B2E19));
+                    .setStyle(
+                            Style.EMPTY
+                                    .withBold(true)
+                                    .withColor(0x4B2E19)
+                    );
         }
 
         @Override
-        public ActionResult use(World world, PlayerEntity user, Hand hand) {
+        public ActionResult use(
+                World world,
+                PlayerEntity user,
+                Hand hand
+        ) {
             ItemStack stack = user.getStackInHand(hand);
 
-            if (user.getItemCooldownManager().isCoolingDown(this)) {
+            if (user.getItemCooldownManager().isCoolingDown(stack)) {
                 return ActionResult.FAIL;
             }
 
@@ -115,25 +141,36 @@ public class BatMikolaja implements ModInitializer {
                 Vec3d direction = user.getRotationVec(1.0F).normalize();
 
                 for (int i = 0; i < 3; i++) {
-                    Vec3d side = new Vec3d(-direction.z, 0, direction.x)
-                            .multiply((i - 1) * 0.9);
+                    Vec3d side = new Vec3d(
+                            -direction.z,
+                            0,
+                            direction.x
+                    ).multiply((i - 1) * 0.9);
 
                     Vec3d spawn = user.getPos()
                             .add(direction.multiply(1.6))
                             .add(side);
 
-                    DonkeyEntity donkey = EntityType.DONKEY.create(serverWorld, SpawnReason.TRIGGERED);
+                    DonkeyEntity donkey = EntityType.DONKEY.create(
+                            serverWorld,
+                            SpawnReason.TRIGGERED
+                    );
 
-                    if (donkey == null) continue;
+                    if (donkey == null) {
+                        continue;
+                    }
 
                     donkey.refreshPositionAndAngles(
-                            spawn.x, spawn.y, spawn.z,
-                            user.getYaw(), 0.0F
+                            spawn.x,
+                            spawn.y,
+                            spawn.z,
+                            user.getYaw(),
+                            0.0F
                     );
 
                     donkey.setCustomName(Text.literal("Renifer"));
                     donkey.setCustomNameVisible(true);
-                    donkey.setNoAi(true);
+                    donkey.setAiDisabled(true);
 
                     serverWorld.spawnEntity(donkey);
 
@@ -143,10 +180,10 @@ public class BatMikolaja implements ModInitializer {
                     );
                 }
 
-                user.getItemCooldownManager().set(this, 1600);
+                user.getItemCooldownManager().set(stack, 1600);
             }
 
-            return ActionResult.success(world.isClient);
+            return ActionResult.SUCCESS;
         }
     }
 }
