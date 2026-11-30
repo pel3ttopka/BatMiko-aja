@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "batmikolaja",
+  "version": "${version}",
+  "name": "Bat Mikolaja",
+  "description": "Magiczne pióro przywołujące trzy pędzące renifery (osły).",
+  "authors": ["DA4K"],
+  "environment": "*",
+  "entrypoints": { "main": ["pl.da4k.batmikolaja.BatMikolaja"] },
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
