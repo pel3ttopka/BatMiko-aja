@@ -6,9 +6,10 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Pobierz projekt
-        uses: actions/checkout@v5
+        uses: actions/checkout@v4
 
       - name: Skonfiguruj JDK
         uses: actions/setup-java@v5
