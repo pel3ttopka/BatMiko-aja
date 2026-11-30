@@ -14,9 +14,7 @@ jobs:
 
       - name: Skonfiguruj JDK
         uses: actions/setup-java@v5
-        with:
-          java-version: '21'
-          distribution: 'temurin'
+        with:java-version: '21' distribution: 'temurin'
 
       - name: Zainstaluj Gradle
         uses: gradle/actions/setup-gradle@v4
